@@ -4,35 +4,35 @@
     {
       "name": "SQLite-LICENSE.txt",
       "project": "sqlite",
-      "version": "3.54.1",
-      "origin": "https://sqlite.org/2026/sqlite-src-3540100.zip#sqlite-src-3540100/LICENSE.md",
-      "sha256": "9f2f6a13fc880c9ae10cb3a67f028a5e76d028759dc41eee593165400bfd1661",
+      "version": "3.55.0",
+      "origin": "https://sqlite.org/2026/sqlite-src-3550000.zip#sqlite-src-3550000/LICENSE.md",
+      "sha256": "9fd545e849bbcd89d5e6011a853eb3431f90ce5e0e616da46155536313623ff3",
       "source": {
         "kind": "archive",
-        "archiveUrl": "https://sqlite.org/2026/sqlite-src-3540100.zip",
+        "archiveUrl": "https://sqlite.org/2026/sqlite-src-3550000.zip",
         "archiveDigest": {
           "algorithm": "sha3-256",
-          "value": "877c6f4996ce7adb368686bce21638de9e3d91534832ad3d9d119037d1bc22ad"
+          "value": "1f452f4ec87773effe57e6cb21a437383b90837d4ad68873de3cecca3c193f0f"
         },
-        "path": "sqlite-src-3540100/LICENSE.md",
-        "sha256": "ee6af51062b30d532991face5164136ae6f84e265ecf8abe89dc69dac45ca1e7"
+        "path": "sqlite-src-3550000/LICENSE.md",
+        "sha256": "c9053892d578840a196d588ff68baa9bc0f5240eb215fb9cf91cd6b0b3209305"
       },
       "normalization": "Trailing horizontal whitespace and blank EOF lines removed; notice wording preserved."
     },
     {
       "name": "SQLite-WASM-NOTICE.txt",
       "project": "sqlite",
-      "version": "3.54.1",
-      "origin": "https://sqlite.org/2026/sqlite-src-3540100.zip#sqlite-src-3540100/ext/wasm/api/sqlite3-license-version-header.js",
+      "version": "3.55.0",
+      "origin": "https://sqlite.org/2026/sqlite-src-3550000.zip#sqlite-src-3550000/ext/wasm/api/sqlite3-license-version-header.js",
       "sha256": "5cd1320b663c1b10e635f19c8c397488d5b48b85460177b575ac5d1b4d7ce88a",
       "source": {
         "kind": "archive",
-        "archiveUrl": "https://sqlite.org/2026/sqlite-src-3540100.zip",
+        "archiveUrl": "https://sqlite.org/2026/sqlite-src-3550000.zip",
         "archiveDigest": {
           "algorithm": "sha3-256",
-          "value": "877c6f4996ce7adb368686bce21638de9e3d91534832ad3d9d119037d1bc22ad"
+          "value": "1f452f4ec87773effe57e6cb21a437383b90837d4ad68873de3cecca3c193f0f"
         },
-        "path": "sqlite-src-3540100/ext/wasm/api/sqlite3-license-version-header.js",
+        "path": "sqlite-src-3550000/ext/wasm/api/sqlite3-license-version-header.js",
         "sha256": "5cd1320b663c1b10e635f19c8c397488d5b48b85460177b575ac5d1b4d7ce88a"
       },
       "extraction": "Initial /* @preserve license block through first */; subsequent version/template code excluded."
