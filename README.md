@@ -2,8 +2,6 @@
 
 [![npm latest](https://img.shields.io/npm/v/@at-rama/sqlite-vector-wasm/latest?label=latest)](https://www.npmjs.com/package/@at-rama/sqlite-vector-wasm)
 [![npm license](https://img.shields.io/npm/l/@at-rama/sqlite-vector-wasm)](https://github.com/at-rama/sqlite-vector-wasm/blob/main/LICENSE)
-[![SQLite in npm latest](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40at-rama%2Fsqlite-vector-wasm%40latest%2Fruntime.json&query=%24.inputs.sqlite.version&label=SQLite)](https://sqlite.org/wasm)
-[![SQLite-Vector in npm latest](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40at-rama%2Fsqlite-vector-wasm%40latest%2Fruntime.json&query=%24.inputs.sqliteVector.version&label=SQLite-Vector)](https://github.com/sqliteai/sqlite-vector)
 [![CI](https://img.shields.io/github/actions/workflow/status/at-rama/sqlite-vector-wasm/repository.yml?branch=main&label=CI)](https://github.com/at-rama/sqlite-vector-wasm/actions/workflows/repository.yml)
 [![Documentation](https://img.shields.io/badge/docs-guide-3451B2)](https://at-rama.github.io/sqlite-vector-wasm/usage/)
 [![Demo](https://img.shields.io/badge/demo-live-3451B2)](https://at-rama.github.io/sqlite-vector-wasm/demo/)
