@@ -1,11 +1,11 @@
 {
   "engine": "sqliteVector",
-  "version": "0.3.0",
-  "releaseId": 418833503,
-  "commit": "a5944bcf8fb581b1e97baf1d325a371bc84f37bf",
-  "releaseUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/tag/dist/v0.3.0",
-  "archiveUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/download/dist/v0.3.0/payload.tgz",
-  "archiveSha256": "9751879062c1e537810eb3d539c808b889420523cdad861a8b0c5be1059bec99",
-  "publicationUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/download/dist/v0.3.0/publication.json",
-  "publicationSha256": "22ba4d1429285cda85120fa6abd7be9b15f29100a632ea9facc08cf0696e3f4e"
+  "version": "0.5.0",
+  "releaseId": 491844298,
+  "commit": "3be53a18a896be426f635abb16cfe52ce5ca6896",
+  "releaseUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/tag/dist/v0.5.0",
+  "archiveUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/download/dist/v0.5.0/payload.tgz",
+  "archiveSha256": "f455fff9280447b3403996e2ce39baea020e7ad83b33f43a561ed47aadf37666",
+  "publicationUrl": "https://github.com/at-rama/sqlite-vector-wasm/releases/download/dist/v0.5.0/publication.json",
+  "publicationSha256": "b00a8501221f558d856869f0ff0f4b21bb517c8808057cdc8239b63092d9e7fc"
 }
