@@ -95,11 +95,10 @@ notices remain preserved.
 ## Recorded engine selection
 
 The CLI remains `bash tools/package.sh --build-handoff PATH --name NAME --version VERSION`.
-The successful A-build handoff supplies the selected recorded lock and exact engine
-identity. The recorded Vector composition uses SQLite 3.54.0 and Emscripten 4.0.23;
-source versions, origins, digests and actual template/bridge/Make input identities
-must agree. Annotated handoffs also have their configure, compile and link command
-shapes checked. Incomplete, legacy or mixed-engine handoffs are rejected. All eleven runtime assets retain
+Packaging uses the source lock and engine identity recorded in the
+successful build handoff. Source versions, origins, digests, and build
+input identities must agree with the recorded composition.
+Annotated handoffs also have their configure, compile and link command shapes checked. Incomplete, legacy or mixed-engine handoffs are rejected. All eleven runtime assets retain
 regular-file, size and SHA-256 checks. Nothing is acquired or rebuilt by packaging.
 
 `runtime.json` retains compact `inputs.sqlite` and `inputs.sqliteVector` objects. Required `engine`,
