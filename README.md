@@ -57,7 +57,7 @@ The package preserves upstream SQLite/SQLite-Vector behavior. It does **not** pr
 
 ## Distribution
 
-The compacted ES module loader and unchanged WASM together measure approximately **517 kB with local gzip**, under the [same compaction and compression protocol used for three current distributions](https://github.com/at-rama/sqlite-vector-wasm/blob/main/docs/runtime-footprint.md). This is a normalized size estimate, not an observed download or the size of the unmodified published files. Additional requested Worker/OPFS companions and application data are extra; actual transfer depends on hosting and caching. File sizes do not measure runtime memory usage.
+For release `0.3.2`, the compacted ES module loader and unchanged WASM together measured approximately **517 kB with local gzip**, under the [same compaction and compression protocol used for the three measured distributions](https://github.com/at-rama/sqlite-vector-wasm/blob/main/docs/runtime-footprint.md). This is a normalized size estimate, not an observed download or the size of the unmodified published files. Additional requested Worker/OPFS companions and application data are extra; actual transfer depends on hosting and caching. File sizes do not measure runtime memory usage.
 
 - [npm package](https://www.npmjs.com/package/@at-rama/sqlite-vector-wasm)
 - [GitHub Releases](https://github.com/at-rama/sqlite-vector-wasm/releases)

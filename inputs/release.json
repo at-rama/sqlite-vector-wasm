@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sqlite": "3.54.1",
+  "sqlite": "3.55.0",
   "sqliteVector": "1.2.0",
-  "releaseComment": "SQLite-Vector 1.2.0 fixes memory-safety issues and incorrect scan results after failed quantization, and enforces requested dimensions for BLOB inputs. The API is unchanged, and existing vector indexes do not need to be rebuilt.",
+  "releaseComment": "SQLite 3.55.0 brings extensive bug fixes, stronger protection against resource exhaustion, improved database integrity checks, expanded JSON numeric support and query optimizer enhancements. It also introduces stricter DDL safety rules and rejects the FTS5 secure-delete option on contentless-delete tables.",
   "preparation": {
-    "runId": 43501263377,
-    "url": "https://github.com/at-rama/sqlite-vector-wasm/actions/runs/43501263377"
+    "runId": 50612311321,
+    "url": "https://github.com/at-rama/sqlite-vector-wasm/actions/runs/50612311321"
   }
 }

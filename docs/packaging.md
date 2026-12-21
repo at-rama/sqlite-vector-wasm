@@ -30,7 +30,7 @@ Packaging does not select a release name/version policy, tag or publish it.
 The explicit name/version supplied by the caller are carried into metadata;
 the fixture identity above is never published by these commands. For the product,
 use `--name @at-rama/sqlite-vector-wasm` and an independently selected SemVer according to
-the [release-version policy](publication.md). The documentation targets `0.3.0`; packaging does not itself publish a release.
+the [release-version policy](publication.md). Packaging does not itself publish a release.
 `package.json` holds the selected identity;
 `runtime.json` preserves exact `inputs.sqlite` and selected engine versions
 and digests (`inputs.sqliteVector`). These identify upstream
@@ -95,11 +95,10 @@ notices remain preserved.
 ## Recorded engine selection
 
 The CLI remains `bash tools/package.sh --build-handoff PATH --name NAME --version VERSION`.
-The successful A-build handoff supplies the selected recorded lock and exact engine
-identity. The recorded Vector composition uses SQLite 3.54.0 and Emscripten 4.0.23;
-source versions, origins, digests and actual template/bridge/Make input identities
-must agree. Annotated handoffs also have their configure, compile and link command
-shapes checked. Incomplete, legacy or mixed-engine handoffs are rejected. All eleven runtime assets retain
+Packaging uses the source lock and engine identity recorded in the
+successful build handoff. Source versions, origins, digests, and build
+input identities must agree with the recorded composition.
+Annotated handoffs also have their configure, compile and link command shapes checked. Incomplete, legacy or mixed-engine handoffs are rejected. All eleven runtime assets retain
 regular-file, size and SHA-256 checks. Nothing is acquired or rebuilt by packaging.
 
 `runtime.json` retains compact `inputs.sqlite` and `inputs.sqliteVector` objects. Required `engine`,
@@ -143,7 +142,7 @@ includes FP16 MIT. Project Apache-2.0 does not replace upstream terms or embedde
 runtime notices. `licenses/origins.json` contains only selected records and hashes.
 Ordinary packaging reads controlled local inputs and never downloads notices.
 
-All three incorporated Vector 1.1.2 FP16 headers exactly match Git blobs at
+For the recorded SQLite-Vector 1.1.2 build, all three incorporated FP16 headers matched Git blobs at
 [FP16 revision 98b0a46](https://github.com/Maratyszcza/FP16/tree/98b0a46bce017382a6351a19577ec43a715b6835/include/fp16).
 Their Git blob identities are recorded alongside the unmodified MIT
 [license at that revision](https://github.com/Maratyszcza/FP16/blob/98b0a46bce017382a6351a19577ec43a715b6835/LICENSE).
