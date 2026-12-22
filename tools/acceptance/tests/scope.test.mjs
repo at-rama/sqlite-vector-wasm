@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, readFile, symlink } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -23,8 +23,10 @@ async function fixture(t) {
   return { cwd, base: git(cwd, 'rev-parse', 'HEAD') };
 }
 
-function select({ cwd, base }, event = 'pull_request', overrides = {}) {
-  const result = spawnSync('python3', [script], { cwd, encoding: 'utf8',
+function select({ cwd, base }, event = 'pull_request', overrides = {}, eligible = true) {
+  // Inject only at the unit boundary; production always invokes the real adapter.
+  const code = "import runpy,sys; scope=runpy.run_path(sys.argv[1]); value,reason=scope['required'](lambda: sys.argv[2]); print('required='+str(value).lower()); print('Acceptance scope: '+reason,file=sys.stderr)";
+  const result = spawnSync('python3', ['-c', code, script, eligible ? 'verified fixture' : ''], { cwd, encoding: 'utf8',
     env: { ...process.env, EVENT_NAME: event, BASE_SHA: base,
       HEAD_SHA: git(cwd, 'rev-parse', 'HEAD'), ...overrides } });
   assert.equal(result.status, 0, result.stderr);
@@ -37,13 +39,14 @@ function commit(cwd) {
   git(cwd, 'commit', '-qm', 'candidate');
 }
 
-test('site-only additions, modifications and deletions avoid production on PR and push', async t => {
+test('site-only additions, modifications and deletions permit exemption only on PR', async t => {
   for (const operation of ['add', 'modify', 'delete']) {
     const f = await fixture(t);
     if (operation === 'delete') await rm(join(f.cwd, 'site/index.html'));
     else await writeFile(join(f.cwd, operation === 'add' ? 'site/new\npage.html' : 'site/index.html'), 'new\n');
     commit(f.cwd);
-    for (const event of ['pull_request', 'push']) assert.equal(select(f, event), 'required=false');
+    assert.equal(select(f), 'required=false');
+    assert.equal(select(f, 'push'), 'required=true');
   }
 });
 
@@ -84,7 +87,7 @@ test('manual, unknown, empty or unavailable comparisons always require productio
   for (const event of ['workflow_dispatch', 'unknown']) assert.equal(select(f, event), 'required=true');
   for (const overrides of [{ BASE_SHA: '' }, { BASE_SHA: '0'.repeat(40) },
     { BASE_SHA: 'f'.repeat(40) }, { HEAD_SHA: '' }, { HEAD_SHA: 'bad' }]) {
-    assert.equal(select(f, 'push', overrides), 'required=true');
+    assert.equal(select(f, 'pull_request', overrides), 'required=true');
   }
 });
 
@@ -104,12 +107,28 @@ test('workflow keeps required job and gates setup, production and artifacts with
   assert.match(workflow, /Produce and accept exact final package/);
   assert.match(workflow, /Preserve available acceptance evidence and exact payload\n        if: always\(\)/);
   assert.match(workflow, /No package qualification was performed/);
+  const scope=workflow.split('  scope:')[1].split('  composition:')[0];
+  assert.match(scope,/pull-requests: read/);assert.match(scope,/GH_TOKEN: /);
+  assert.doesNotMatch(scope,/\bwrite\b/);
+  assert.match(workflow,/qualified_artifact:.*required == 'true'.*candidate-.*\|\| ''/);
+  assert.match(workflow,/needs.scope.outputs.site_required == 'true'/);
+
 });
 
-test('site-only PR with an unpublished example requires the shared candidate archive producer',async t=>{
- const f=await fixture(t);await mkdir(join(f.cwd,'tools/site'),{recursive:true});
- await writeFile(join(f.cwd,'tools/site/docs-example.json'),JSON.stringify({mode:'candidate'}));commit(f.cwd);f.base=git(f.cwd,'rev-parse','HEAD');
- await writeFile(join(f.cwd,'site/index.html'),'changed');commit(f.cwd);assert.equal(select(f),'required=true');
- await writeFile(join(f.cwd,'tools/site/docs-example.json'),JSON.stringify({mode:'published'}));commit(f.cwd);f.base=git(f.cwd,'rev-parse','HEAD');
- await writeFile(join(f.cwd,'site/index.html'),'published docs shell');commit(f.cwd);assert.equal(select(f),'required=false');
+test('recognized README, Usage and demo pin inputs alone and combined permit exemption only with publication',async t=>{
+ for(const paths of [['README.md'],['docs/usage.md'],['tools/site/demo-runtime.json'],['README.md','docs/usage.md','tools/site/demo-runtime.json','site/index.html']]){
+  const f=await fixture(t);await mkdir(join(f.cwd,'docs'),{recursive:true});await mkdir(join(f.cwd,'tools/site'),{recursive:true});
+  for(const path of paths)await writeFile(join(f.cwd,path),'changed');
+  commit(f.cwd);assert.equal(select(f),'required=false');assert.equal(select(f,'pull_request',{},false),'required=true');
+ }
+});
+test('unknown adjacent paths, nonregular changes and dirty or mismatched checkout remain conservative',async t=>{
+ for(const path of ['docs/site.md','tools/site/docs-example.json','README.md.bak','site-other/file']){
+  const f=await fixture(t);await mkdir(join(f.cwd,path.split('/').slice(0,-1).join('/')),{recursive:true});
+  await writeFile(join(f.cwd,path),'changed');commit(f.cwd);assert.equal(select(f),'required=true');
+ }
+ const f=await fixture(t);await symlink('../runtime.txt',join(f.cwd,'site/link'));commit(f.cwd);assert.equal(select(f),'required=true');
+ const g=await fixture(t);await writeFile(join(g.cwd,'site/index.html'),'changed');commit(g.cwd);
+ assert.equal(select(g,'pull_request',{HEAD_SHA:g.base}),'required=true');
+ await writeFile(join(g.cwd,'site/index.html'),'dirty');assert.equal(select(g),'required=true');
 });

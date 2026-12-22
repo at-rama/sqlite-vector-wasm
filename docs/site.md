@@ -148,6 +148,24 @@ assuming current main is already published. Candidate previews consume the
 same-run Acceptance-qualified archive through an explicit composition → Site dependency. Unpublished tooling PRs use the same producer with an explicitly labelled fixture forecast and no publisher. This selection does not depend on active OpenSpec
 files and does not authorize distribution publication.
 
+A PR whose complete diff is restricted to `site/**`, `README.md`,
+`docs/usage.md` and `tools/site/demo-runtime.json` can omit the package
+producer only after the existing read-only resolver establishes a matching
+completed published Vector archive for its exact head. The authored
+`tools/site/docs-example.json` can remain in candidate mode after publication:
+the effective published selection, not the marker alone, governs applicability.
+Site independently reselects and checks that archive, including the browser
+example, shell, applicable demo and preview controls. If the publication cannot
+be established or the diff includes other inputs, full acceptance remains
+applicable. The previous eligible stable source is not proof of PR-head eligibility.
+
+After human integration the documentation can advance on main without a new npm
+release. The stable content revision and the distribution publication commit
+remain distinct identities. The README and Usage packaged in npm remain the
+immutable snapshot of their original distribution; the next actual release
+incorporates the then-current canonical documentation. The independently pinned
+demo is not refreshed by documentation promotion.
+
 For a merged Vector candidate, Site verifies the descriptor, source lock, preparation, integrated human PR, exact publication subject and matching durable completion. New publication manifests declare `delivery.json`: the receipt binds completed writes and the exact manifest/archive to its matching finalized GitHub Release, whose required assets must be present. Draft, incomplete, wrong-commit/archive or missing declared receipts cannot promote stable documentation. A successful workflow or responding public URL is not a substitute. Manifest/archive downloads verify acquisition integrity; they do not repeat publication qualification.
 
 Already published pre-receipt selections retain explicitly historical read-only GitHub/npm identity inspection. They do not fabricate a modern receipt and do not depend on old Actions artifacts. Historical acquisition failure blocks the new Site build; it does not retrospectively change the original delivery outcome. New declared receipts never use this compatibility path. The existing initial manual-npm handoff is explicitly marked instead of declaring a normal receipt; its bounded read-only completion check must establish the same initially selected npm archive before it can promote documentation. No new first-publication exception is introduced.

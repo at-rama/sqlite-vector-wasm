@@ -25,6 +25,9 @@ concurrency:
 jobs:
   scope:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       required: ${{ steps.scope.outputs.required }}
       site_required: ${{ steps.site.outputs.required }}
@@ -37,6 +40,7 @@ jobs:
       - name: Select package acceptance scope
         id: scope
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -108,7 +112,7 @@ jobs:
        (needs.scope.outputs.required == 'false' && needs.composition.result == 'skipped'))
     uses: ./.github/workflows/site.yml
     with:
-      qualified_artifact: candidate-${{ github.run_id }}-${{ github.run_attempt }}
+      qualified_artifact: ${{ needs.scope.outputs.required == 'true' && format('candidate-{0}-{1}', github.run_id, github.run_attempt) || '' }}
     permissions:
       contents: read
       pull-requests: read
@@ -131,6 +135,7 @@ jobs:
           SCOPE_RESULT: ${{ needs.scope.result }}
           REQUIRED: ${{ needs.scope.outputs.required }}
           COMPOSITION_RESULT: ${{ needs.composition.result }}
+          SITE_REQUIRED: ${{ needs.scope.outputs.site_required }}
         run: python3 tools/acceptance/ci.py >> "$GITHUB_STEP_SUMMARY"
       - name: Require applicable Site qualification and preview deployment
         env:

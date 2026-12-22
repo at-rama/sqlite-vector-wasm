@@ -79,8 +79,8 @@ const ci=env=>spawnSync('python3',[join(root,'tools/acceptance/ci.py')],{encodin
 test('required aggregate fails on scope, composition, cancellation or upload failures; only actual site-only skips pass',()=>{
  for(const result of ['failure','cancelled','skipped','', 'pending'])assert.notEqual(ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:'true',COMPOSITION_RESULT:result}).status,0);
  assert.equal(ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:'true',COMPOSITION_RESULT:'success'}).status,0);
- assert.equal(ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:'false',COMPOSITION_RESULT:'skipped'}).status,0);
- for(const scope of ['failure','cancelled',''])assert.notEqual(ci({CI_ACTION:'complete',SCOPE_RESULT:scope,REQUIRED:'false',COMPOSITION_RESULT:'skipped'}).status,0);
+ assert.equal(ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:'false',COMPOSITION_RESULT:'skipped',SITE_REQUIRED:'true'}).status,0);
+ for(const scope of ['failure','cancelled',''])assert.notEqual(ci({CI_ACTION:'complete',SCOPE_RESULT:scope,REQUIRED:'false',COMPOSITION_RESULT:'skipped',SITE_REQUIRED:'true'}).status,0);
 });
 test('workflow qualifies Vector once with exact lock wiring and fail-closed aggregate',async()=>{
  const s=await readFile(join(root,'.github/workflows/acceptance.yml'),'utf8');
@@ -89,4 +89,15 @@ test('workflow qualifies Vector once with exact lock wiring and fail-closed aggr
  assert.match(s,/SOURCE_LOCK: inputs\/sqlite-vector.sources.lock.json/);
  assert.match(s,/COMPOSITION_RESULT: \$\{\{ needs.composition.result \}\}/);
  assert.match(s,/if-no-files-found: error/);
+});
+
+test('combined required result enforces actual applicable Site work on every exempt PR',()=>{
+ const gate=env=>spawnSync('python3',[join(root,'tools/site/gate.py'),'complete'],{encoding:'utf8',env:{...process.env,...env}});
+ for(const required of ['true','false'])for(const SITE_REQUIRED of ['true','false',''])for(const SITE_RESULT of ['success','skipped','failure','cancelled','']){
+  const composition=ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:required,COMPOSITION_RESULT:required==='true'?'success':'skipped',SITE_REQUIRED});
+  const site=gate({SITE_REQUIRED,SITE_RESULT});
+  assert.equal(composition.status===0&&site.status===0,
+    (SITE_REQUIRED==='true'&&SITE_RESULT==='success')||(required==='true'&&SITE_REQUIRED==='false'&&SITE_RESULT==='skipped'));
+ }
+ for(const COMPOSITION_RESULT of ['success','failure','cancelled',''])assert.notEqual(ci({CI_ACTION:'complete',SCOPE_RESULT:'success',REQUIRED:'false',COMPOSITION_RESULT,SITE_REQUIRED:'true'}).status,0);
 });
