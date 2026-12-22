@@ -92,29 +92,35 @@ available records with failed/not-executed stages and no successful handoff.
 Generated material stays outside Git. Clean up the exact recorded invocation and
 tool directories only after downstream use and diagnostic retention are complete.
 
-The `Acceptance` workflow keeps its required `acceptance` job on every PR and push
-to `main`. Applicable automatic runs qualify the recorded Vector composition in an isolated
-fresh jobs. A counterpart is not cancelled when one fails. The aggregate succeeds
-only when every required composition and its evidence upload succeed; failed,
-cancelled or unexpectedly skipped work cannot count as success. Each artifact name
-includes the run, attempt and concrete engine so results cannot overwrite each other.
-For automatic runs, it reports package acceptance as not applicable only when
-all changed paths are under `site/`. It compares the PR base to the evaluated
-merge checkout, or the before/after revisions of a push, with rename detection
-disabled so moves across the boundary count on both sides. Mixed changes, empty
-diffs and unavailable comparison revisions run complete acceptance. Site-only
-runs perform no package production or browser qualification and upload no
-acceptance bundle; the site's own checks remain separate.
+The `Acceptance` workflow keeps its required `acceptance` job on every PR.
+Applicable automatic runs qualify the recorded Vector composition once from a fresh,
+exact PR-head checkout and retain the evidence and exact candidate payload under
+`candidate-<run>-<attempt>`. The aggregate requires successful composition and
+evidence upload when applicable, plus applicable Site checks.
 
-Manual runs always execute complete acceptance for the one selected recorded lock,
-including for site-only revisions; their default is the recorded Vector lock. Selection does not run
-or publish another composition.
-Applicable PR checkouts, authoritative `main` commits and explicitly selected
-manual revisions are evaluated from fresh state. PR checkout identity
-may be GitHub's synthetic merge commit; the report records the actual commit/tree
-without relabeling it as the PR head. A PR pass is not transferred through merge.
-When applicable after human merge, `main` acceptance renews the evidence for that
-authoritative revision. It never merges, tags, publishes or configures npm.
+Package acceptance is not applicable only when the complete PR base/head diff
+is confined to `site/**`, `README.md`, `docs/usage.md` and
+`tools/site/demo-runtime.json`, and the existing Site resolver positively verifies
+the exact head's matching completed published Vector distribution and archive.
+Rename endpoints are both considered; empty, ambiguous, unavailable or nonregular
+comparisons and any outside path require full acceptance. The persisted candidate
+profile is not itself a veto after matching publication completes; a previous
+eligible stable source cannot qualify the current PR head. Unestablished publication
+eligibility keeps the full producer applicable.
+
+The exempt path performs no package production or full browser acceptance and
+uploads no candidate bundle. Site remains required and independently validates
+the published archive, executes the documentation example and applicable
+shell/demo/preview checks. A failed, cancelled, missing or unexpectedly skipped
+Site result blocks the aggregate; an unexpected candidate requirement cannot pass
+without the exact same-run candidate artifact. Nothing in this skip establishes
+new product qualification or publication.
+
+Manual runs always execute complete acceptance for the selected recorded lock,
+including for Site-only revisions. The default is the recorded Vector lock.
+Automatic main Acceptance does not duplicate PR qualification; definitive
+integrated qualification remains part of actual distribution publication.
+Acceptance never merges, tags, publishes or configures npm.
 
 GitHub retains each uploaded evidence bundle for 30 days. A later A-release
 consumer must retrieve the successful run's bundle, verify its actual archive

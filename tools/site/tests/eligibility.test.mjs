@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {deliveryReceipt,deliveryOperations} from '../../release/delivery.mjs';
 import {documentHash as hash} from '../documentation.mjs';
@@ -184,4 +185,84 @@ test('bounded initial receiptless publication stays pending until the same manua
  const missing=async url=>url.includes('/pulls/')?response(pr):{status:404,data:{error:'Not found'}};
  await assert.rejects(publicationCompletion({repository,publication:f.pub,release:f.release,get:missing,services}),/remains pending/);
  f.pub.deliveryReceipt='delivery.json';await assert.rejects(publicationCompletion({repository,publication:f.pub,release:f.release,get,services}),/Conflicting/);
+});
+
+// Scope uses the real exact-head resolver, not the stable fallback or a mocked
+// completion/verification result. These bytes are synthetic, never a release.
+async function scopeFixture(t) {
+ const f=await durable(t),archive=Buffer.from('synthetic published payload');
+ f.pub.archive={size:archive.length,sha256:hash(archive)};
+ for(const asset of f.release.assets)asset.browser_download_url=asset.url;
+ const manifest=()=>Buffer.from(JSON.stringify(f.pub,null,2)+'\n');
+ const receipt=deliveryReceipt(f.pub,f.release,deliveryOperations.map(operation=>({operation,status:'succeeded'})));
+ const get=async(url,{binary=false}={})=>{
+  if(url.includes('/releases?'))return response([f.release]);
+  if(url.endsWith('/releases/5'))return response(f.release);
+  if(url.includes('/compare/'))return response({status:'ahead',merge_base_commit:{sha:prior}});
+  if(url.includes('/pulls/'))return response(f.pr);
+  if(url.includes('/git/ref/tags/'))return response({object:{type:'commit',sha:prior}});
+  assert.equal(binary,true);
+  if(url.endsWith('/publication.json'))return response(manifest());
+  if(url.endsWith('/delivery.json'))return response(Buffer.from(JSON.stringify(receipt)));
+  if(url.endsWith('/payload.tgz'))return response(archive);
+  assert.fail('Unexpected read: '+url);
+ };
+ const readAt=async(c,p,optional)=>{assert.equal(c,head);return p in f.source?f.source[p]:optional?null:assert.fail(p);};
+ return {...f,archive,receipt,manifest,get,readAt};
+}
+test('exact published scope uses durable completion after an unchanged candidate profile (#103 shape)',async t=>{
+ const {publishedScope}=await import('../../acceptance/published-scope.mjs'),f=await scopeFixture(t);
+ const cwd=await mkdtemp(join(tmpdir(),'published-scope-diff-'));t.after(()=>rm(cwd,{recursive:true,force:true}));
+ const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+ git('init','-q');git('config','user.name','Scope fixture');git('config','user.email','scope@example.invalid');
+ await mkdir(join(cwd,'tools/site'),{recursive:true});await writeFile(join(cwd,'README.md'),'badges');await writeFile(join(cwd,'tools/site/demo-runtime.json'),'old pin');
+ git('add','.');git('commit','-qm','published base');const base=git('rev-parse','HEAD');
+ await writeFile(join(cwd,'README.md'),'corrected');await writeFile(join(cwd,'tools/site/demo-runtime.json'),'new pin');
+ git('add','.');git('commit','-qm','documentation and demo');const revision=git('rev-parse','HEAD');
+ const scopeScript=new URL('../../acceptance/scope.py',import.meta.url);
+ const classify=execFileSync('python3',['-c',"import runpy,sys; print(runpy.run_path(sys.argv[1])['classify']()[0])",scopeScript.pathname],{cwd,encoding:'utf8',env:{...process.env,EVENT_NAME:'pull_request',BASE_SHA:base,HEAD_SHA:revision}}).trim();
+ assert.equal(classify,'True');
+ const result=await publishedScope({repository,commit:revision,readAt:(c,...args)=>{assert.equal(c,revision);return f.readAt(head,...args);},get:f.get});
+ assert.deepEqual(result,{sourceCommit:revision,releaseId:f.release.id,commit:prior,version:f.pub.version,
+  publicationSha256:hash(f.manifest()),archiveSha256:hash(f.archive)});
+ assert.deepEqual(JSON.parse(f.source['tools/site/docs-example.json']),candidateProfile);
+ // The actual Site selection obtains the same published subject and no candidate input.
+ const selected=await siteSelection({...common,eventName:'pull_request',readAt:f.readAt,
+  get:async(url,options)=>url.endsWith('/commits/main')?response({sha:main}):f.get(url,options),
+  selectStable:async()=>stable,actor:'dependabot[bot]'});
+ assert.equal(selected.input,null);assert.equal(selected.previewSelection.archiveSha256,result.archiveSha256);
+});
+test('published scope refuses all incomplete, ambiguous or mismatched exact-head subjects',async t=>{
+ const {publishedScope}=await import('../../acceptance/published-scope.mjs');
+ for(const mutate of [
+  f=>{f.release.draft=true;},
+  f=>{f.release.assets.pop();},
+  f=>{f.receipt.operations[5].status='unknown';},
+  f=>{f.receipt.subject.commit=head;},
+  f=>{f.receipt.publicationSha256='0'.repeat(64);},
+  f=>{f.archive[0]^=1;},
+  f=>{f.pr.merge_commit_sha=head;},
+  f=>{f.pub.invocation.preparation.runId=999;},
+  f=>{delete f.source['inputs/release.json'];},
+  f=>{f.pub.sourceLockSha256='0'.repeat(64);}
+ ]){
+  const f=await scopeFixture(t);mutate(f);
+  await assert.rejects(publishedScope({repository,commit:head,readAt:f.readAt,get:f.get}));
+ }
+ const f=await scopeFixture(t);
+ for(const get of [
+  async()=>{throw Error('API unavailable');},
+  async(url,options)=>url.includes('/releases?')?response([f.release,f.release]):f.get(url,options),
+  async(url,options)=>url.includes('/compare/')?response({status:'diverged',merge_base_commit:{sha:main}}):f.get(url,options)
+ ])await assert.rejects(publishedScope({repository,commit:head,readAt:f.readAt,get}));
+});
+
+test('pending exact head cannot use an eligible prior stable source as scope proof',async t=>{
+ const {publishedScope}=await import('../../acceptance/published-scope.mjs'),f=await scopeFixture(t);
+ const readAt=(c,p,optional)=>c===main&&p==='inputs/release.json'?null:f.readAt(head,p,optional);
+ const get=(url,options)=>url.includes('/commits?')?response([{parents:[{sha:prior}]}]):f.get(url,options);
+ await assert.rejects(publishedScope({repository,commit:main,readAt,get}),/awaits a matching publication descriptor/);
+ const resolved=await stableSource({repository,mainCommit:main,readAt,get});
+ assert.equal(resolved.kind,'previous-eligible-source');assert.equal(resolved.sourceCommit,prior);
+ assert.equal(resolved.selection.archiveSha256,hash(f.archive));
 });

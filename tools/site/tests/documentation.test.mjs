@@ -127,6 +127,7 @@ test('same-run handoff validates the qualified archive and never waits for anoth
  const options={root,repository,commit,runId:25,attempt:2,name:'candidate-25-2',get:async url=>{urls.push(url);return {status:200,data:url.includes('/jobs?')?jobs:run};},
  artifact:async({name})=>{assert.equal(name,'candidate-25-2');return {directory,id:101,sha256:'e'.repeat(64)};},
  accept:async({identity,commit:head})=>{assert.equal(head,commit);assert.equal(identity.version,'0.1.0');return {archive};}};
+ await assert.rejects(acquireDocumentationBundle({...options,name:'',get:async()=>assert.fail('No lookup when candidate handoff absent')}),/Missing same-run candidate input/);
  const result=await acquireDocumentationBundle(options);assert.equal(result.runId,25);assert.equal(result.artifactId,101);assert.equal(urls.length,1);
  assert.ok(urls.every(url=>!url.includes('?head_sha=')));
  candidate.archive={...archive,sha256:'0'.repeat(64)};await writeFile(join(directory,'candidate.json'),JSON.stringify(candidate));
