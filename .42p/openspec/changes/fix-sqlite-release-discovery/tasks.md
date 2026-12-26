@@ -12,4 +12,4 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 Run `sh tools/check-repository.sh`, `sh tools/test-repository.sh` and strict OpenSpec validation; review that only the scoped implementation/tests/guide and Change artifacts differ, with no source locks or publication/notification policy modified. Preserve failures and leave post-Apply 42P Verification and archive to their separate workflows.
+- [x] 3.1 Run `sh tools/check-repository.sh`, `sh tools/test-repository.sh` and strict OpenSpec validation; review that only the scoped implementation/tests/guide and Change artifacts differ, with no source locks or publication/notification policy modified. Preserve failures and leave post-Apply 42P Verification and archive to their separate workflows.
