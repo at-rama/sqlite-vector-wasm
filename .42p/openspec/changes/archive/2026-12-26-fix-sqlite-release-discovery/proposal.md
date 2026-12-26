@@ -23,6 +23,6 @@ None.
 
 ## Impact
 
-Exactly one realization unit: **A-watch**, from the [current Allocation](../../../engineering/2026-10-04_sqlite-vec-wasm_allocation_edit-0.1.md), SHA-256 `7a0c37509b1e45e0143dbdd583e56529eede3be8ca876e050b2baf963906d572`, at main `4244ad0863b46bae0451e7d4cadd348ba7205b8e`. See [coverage](coverage.md).
+Exactly one realization unit: **A-watch**, from the [current Allocation](../../../../engineering/2026-10-04_sqlite-vec-wasm_allocation_edit-0.1.md), SHA-256 `7a0c37509b1e45e0143dbdd583e56529eede3be8ca876e050b2baf963906d572`, at main `4244ad0863b46bae0451e7d4cadd348ba7205b8e`. See [coverage](coverage.md).
 
 Expected changes are limited to Watch discovery, planning guard, fixtures/tests and `docs/watch.md`. No dependencies, pin, Capture, Allocation, acquisition resolver, forecast policy, workflow notification, runtime or distribution release change. No Apply, archive, live dispatch or publication is authorized by this proposal.

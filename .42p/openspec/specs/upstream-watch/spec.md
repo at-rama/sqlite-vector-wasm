@@ -32,6 +32,26 @@ The watch SHALL discover exact official published stable/prerelease SQLite and S
 - **WHEN** a prospective alpha appears only in a branch, header or artifact
 - **THEN** it is not proposed as a published release, regardless of an official host or npm alias
 
+#### Scenario: Official SQLite publication without individual release notes
+- **WHEN** an exact SQLite version tag has a valid date, its individual official release page returns 404, and the complete official SQLite chronology unambiguously corroborates that exact version and date with an official check-in link
+- **THEN** discovery retains the confirmed publication and identifies the chronology as its publication evidence rather than claiming the unavailable page was verified
+
+#### Scenario: Required SQLite publication evidence remains unresolved
+- **WHEN** the individual release page returns 404 and the official chronology is unavailable, incomplete, unrecognized, ambiguous, missing the exact version, or contradicts the tag identity or date
+- **THEN** discovery fails explicitly; a missing or unverified version cannot be silently omitted to produce a complete plan
+
+#### Scenario: Other release evidence fails
+- **WHEN** the individual release page returns a non-200 status other than 404, its identity or date is contradictory, or the request fails
+- **THEN** discovery fails and does not use the chronology to mask the error
+
+#### Scenario: Confirmed historical SQLite publication cannot enter the plan
+- **WHEN** a chronology-confirmed SQLite publication without an available individual release page cannot form an eligible unpublished pair under the unchanged channel references and history exclusions
+- **THEN** its acquisition limitation does not prevent a complete plan for the remaining publications
+
+#### Scenario: Otherwise eligible pair lacks supported SQLite acquisition identity
+- **WHEN** a chronology-confirmed SQLite publication without an available individual release page would otherwise enter the plan, but A-inputs requires that page for its current source resolution
+- **THEN** planning fails explicitly with the unresolved A-inputs dependency rather than advertising an unpreparable pair or presenting an incomplete plan as complete
+
 ### Requirement: Ordinary discovery baselines
 
 Ordinary planning SHALL include only SQLite versions at least `3.53.4` and SQLite-Vector versions at least `1.1.0`, including prerelease ordering. The inclusive Vector floor SHALL be fixed; future source-pin or upstream release changes SHALL NOT recompute N−1. Discovery floors SHALL remain separate from published references and SHALL NOT prohibit manual older admissible selections or guarantee a nonempty plan or notification.

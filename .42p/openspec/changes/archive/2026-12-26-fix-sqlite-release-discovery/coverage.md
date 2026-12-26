@@ -6,12 +6,12 @@ Base main: `4244ad0863b46bae0451e7d4cadd348ba7205b8e`. Exactly one unit, A-watch
 
 | Current input | SHA-256 |
 | --- | --- |
-| [Allocation](../../../engineering/2026-10-04_sqlite-vec-wasm_allocation_edit-0.1.md) | `7a0c37509b1e45e0143dbdd583e56529eede3be8ca876e050b2baf963906d572` |
-| [Distribution](../../../engineering/2026-10-04_sqlite-vec-wasm_capture_edit-0.1.md) | `da5bd2fb89a888de359c0ba70d2b14780107c8fda8ffddd20e73e771ccff926f` |
-| [Release/Watch](../../../engineering/2026-10-09_sqlite-vec-wasm_release-watch_capture_edit-0.1.md) | `b477244158f054f32b37a65da694b89a951ad638d75a145c571b0542201aaa48` |
-| [Notifications](../../../engineering/2026-10-14_sqlite-vector-wasm_workflow-notifications_capture_edit-0.1.md) | `2487ae615149a7012024845e6b52b9fad2c0f7c263751c5df2238fd1e37510c6` |
+| [Allocation](../../../../engineering/2026-10-04_sqlite-vec-wasm_allocation_edit-0.1.md) | `7a0c37509b1e45e0143dbdd583e56529eede3be8ca876e050b2baf963906d572` |
+| [Distribution](../../../../engineering/2026-10-04_sqlite-vec-wasm_capture_edit-0.1.md) | `da5bd2fb89a888de359c0ba70d2b14780107c8fda8ffddd20e73e771ccff926f` |
+| [Release/Watch](../../../../engineering/2026-10-09_sqlite-vec-wasm_release-watch_capture_edit-0.1.md) | `b477244158f054f32b37a65da694b89a951ad638d75a145c571b0542201aaa48` |
+| [Notifications](../../../../engineering/2026-10-14_sqlite-vector-wasm_workflow-notifications_capture_edit-0.1.md) | `2487ae615149a7012024845e6b52b9fad2c0f7c263751c5df2238fd1e37510c6` |
 
-The [synchronized specification](../../specs/upstream-watch/spec.md) contains 15 requirements / 53 scenarios. The delta retains every original requirement and scenario, adds five scenarios to Official released upstream discovery, and leaves 14 requirements unchanged (effective total 15 requirements / 58 scenarios). Coverage uses the effective contract, not just the changed block. D/W/N denote Distribution, Release/Watch and Notifications.
+The [synchronized specification](https://github.com/at-rama/sqlite-vector-wasm/blob/4244ad0863b46bae0451e7d4cadd348ba7205b8e/.42p/openspec/specs/upstream-watch/spec.md) contains 15 requirements / 53 scenarios. The delta retains every original requirement and scenario, adds five scenarios to Official released upstream discovery, and leaves 14 requirements unchanged (effective total 15 requirements / 58 scenarios). Coverage uses the effective contract, not just the changed block. D/W/N denote Distribution, Release/Watch and Notifications.
 
 ## Forward mapping — full unit
 
