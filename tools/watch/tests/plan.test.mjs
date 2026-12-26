@@ -203,3 +203,27 @@ test('optional drafting guidance uses exact Vector fields and qualified historic
   assert.match(skill,/do not edit files, dispatch Updates or publish/);
   assert.match(skill,/missing or ambiguous evidence/);assert.match(guide,/fixed and inclusive/);
 });
+
+const chronologyOnly=version=>({version,release:'https://sqlite.org/chronology.html',releasePage:{url:`https://sqlite.org/releaselog/${version.replaceAll('.','_')}.html`,status:404}});
+test('chronology-only historical versions do not block empty current 0.5.0 or otherwise eligible plans',()=>{
+  const c=context(),latest=published('0.5.0','3.55.0','1.2.0');
+  c.publication.snapshot={schemaVersion:1,heads:{latest,next:null},tags:['dist/v0.5.0'],releaseTags:['dist/v0.5.0'],npmVersions:['0.5.0']};
+  c.inventory=inventory(['3.55.0'],['1.1.0','1.2.0']);
+  c.inventory.sqlite.push(chronologyOnly('3.53.6'),chronologyOnly('3.53.7'));
+  assert.equal(makePlan(c).outcome,'empty');
+  c.inventory.sqlite.push({version:'3.55.1'});c.inventory.sqliteVector.push({version:'1.2.1-alpha.1'});
+  const plan=makePlan(c);
+  assert.deepEqual(pairs(plan),['latest:3.55.1/1.2.0','next:3.55.0/1.2.1-alpha.1','next:3.55.1/1.2.1-alpha.1']);
+});
+test('otherwise eligible chronology-only SQLite fails after history checks on both channels',()=>{
+  const c=context();c.publication.snapshot.heads.next=null;
+  c.inventory=inventory(['3.54.0','3.54.1'],['1.1.0']);
+  c.inventory.sqlite.push(chronologyOnly('3.54.2'));
+  assert.throws(()=>makePlan(c),/SQLite 3\.54\.2.*A-inputs.*latest pair/);
+  c.publication.history=[{channel:'latest',selection:{sqlite:'3.54.2',sqliteVector:'1.1.0'}}];
+  assert.deepEqual(pairs(makePlan(c)),['latest:3.54.1/1.1.0']);
+  c.inventory.sqliteVector=[{version:'1.1.1-alpha.1'}];
+  assert.throws(()=>makePlan(c),/SQLite 3\.54\.2.*A-inputs.*next pair/);
+  c.publication.history.push({channel:'next',selection:{sqlite:'3.54.2',sqliteVector:'1.1.1-alpha.1'}});
+  assert.deepEqual(pairs(makePlan(c)),['next:3.54.0/1.1.1-alpha.1','next:3.54.1/1.1.1-alpha.1']);
+});
