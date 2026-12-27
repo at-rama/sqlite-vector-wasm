@@ -20,6 +20,7 @@ export function makePlan({repository,inventory,publication,candidates}) {
     return [k,values.filter(v=>compareUpstream(v,baselines[k],k)>=0).sort((a,b)=>compareUpstream(a,b,k))];
   }));
   const excluded=new Set(publication.history.map(h=>`${h.channel}:${pairKey(h.selection)}`));
+  const chronologyOnly=new Set(inventory.sqlite.filter(item=>item.releasePage?.status===404).map(item=>item.version));
   const entries=[];
   for(const sqlite of versions.sqlite)for(const sqliteVector of versions.sqliteVector) {
     const selection={sqlite,sqliteVector},channel=channelFor(selection);
@@ -27,6 +28,7 @@ export function makePlan({repository,inventory,publication,candidates}) {
     const reference=componentReferences(selection,publication.snapshot);
     if(!progresses(selection,reference)||(channel==='next'&&!atLeast(selection,stable)))continue;
     if(excluded.has(`${channel}:${pairKey(selection)}`))continue;
+    assert.ok(!chronologyOnly.has(sqlite),`SQLite ${sqlite} has no available individual release page; A-inputs acquisition requires review (${channel} pair with SQLite-Vector ${sqliteVector})`);
     const identity=calculate({selection,snapshot:publication.snapshot,comment:''});
     entries.push({selection,identity,parameters:{sqlite_version:sqlite,sqlite_vector_version:sqliteVector,sqlite_comment:'',sqlite_vector_comment:'',misc_comment:''},
       candidates:candidates.filter(c=>pairKey(c.selection)===pairKey(selection))});

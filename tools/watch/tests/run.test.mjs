@@ -4,8 +4,10 @@ import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { notifyPlan } from '../notify.mjs';
+import { sqliteChronology } from '../discovery.mjs';
 import { runWatch, invocation } from '../run.mjs';
-import { planningFixture } from './fixture.mjs';
+import { planningFixture, chronologyFixture } from './fixture.mjs';
 import { httpReader } from '../../release/state.mjs';
 
 async function exercise(options={}) {
@@ -146,4 +148,51 @@ test('workflow exposes only weekly/manual read-only planning with pinned actions
   const actions=[...workflow.matchAll(/uses: (\S+)/g)].map(m=>m[1]);assert.equal(actions.length,2);assert.ok(actions.every(a=>/@[0-9a-f]{40}$/.test(a)));
   assert.equal(new Intl.DateTimeFormat('en',{timeZone:'Europe/Paris',hour:'numeric',hourCycle:'h23'}).format(new Date('2026-01-09T07:00:00Z')),'08');
   assert.equal(new Intl.DateTimeFormat('en',{timeZone:'Europe/Paris',hour:'numeric',hourCycle:'h23'}).format(new Date('2026-07-10T06:00:00Z')),'08');
+});
+
+test('confirmed but unsupported otherwise eligible release fails calculation without partial result',async()=>{
+  const f=await planningFixture();
+  await chronologyFixture(f.replies);
+  // 3.53.6/7 advance this historical fixture's 3.53.4 reference.
+  const {result,summaries,evidence}=await exercise({get:f.get});
+  assert.equal(result.outcome,'failed');assert.equal(result.stage,'calculation');
+  assert.match(result.diagnostic,/SQLite 3\.53\.6.*A-inputs/);
+  assert.doesNotMatch(summaries[0],/Normal empty plan|Complete plan:|## latest/);
+  assert.equal(evidence[0].plan,undefined);assert.equal(result.entries,undefined);
+});
+
+test('recurring 404s preserve empty/nonempty/failure producer and notification boundaries',async()=>{
+  for(const mode of ['empty','nonempty','eligible-unsupported','unconfirmed']){
+    const f=await planningFixture({empty:mode!=='eligible-unsupported'}), records=[], summaries=[], sent=[];
+    const versions=[['3.53.6','2026-11-13'],['3.53.7','2026-12-04']];
+    if(mode==='nonempty')versions.push(['3.54.1','2026-10-16']);
+    await chronologyFixture(f.replies,versions);
+    if(mode==='unconfirmed')f.replies.set(sqliteChronology,{status:503,data:Buffer.from('Unavailable')});
+    if(mode==='nonempty'){
+      f.replies.set('https://sqlite.org/releaselog/3_54_1.html',{status:200,data:Buffer.from('<title>SQLite Release 3.54.1 On 2026-10-16</title>')});
+      const api=`https://api.github.com/repos/${f.repository}/`;
+      f.replies.get(api+'actions/workflows/updates.yml/runs?branch=main&event=workflow_dispatch&per_page=100').data={total_count:1,workflow_runs:[
+        {id:20,run_attempt:1,status:'queued',event:'workflow_dispatch',head_branch:'main',path:'.github/workflows/updates.yml',repository:{full_name:f.repository},
+          head_sha:f.context.revision,html_url:`https://github.com/${f.repository}/actions/runs/20`,display_title:'candidate sqlite=3.54.1 SQLite-Vector=1.1.0'}]};
+    }
+    const result=await runWatch({context:f.context,get:f.get,writeSummary:async s=>summaries.push(s),writeEvidence:async e=>records.push(e)});
+    assert.equal(f.calls.filter(u=>u===sqliteChronology).length,1);
+    assert.equal(records.length,1);
+    if(mode==='empty'||mode==='nonempty'){
+      assert.equal(result.outcome,mode);
+      assert.equal(records[0].plan.outcome,mode);
+      assert.equal(records[0].inventory.sqlite.find(x=>x.version==='3.53.7').release,sqliteChronology);
+      if(mode==='nonempty'){
+        assert.equal(result.entries.length,1);assert.equal(result.entries[0].candidates.length,1);
+        assert.match(summaries[0],/Existing preparation; do not launch a duplicate/);
+      }else assert.match(summaries[0],/Normal empty plan/);
+    }else{
+      assert.equal(result.outcome,'failed');assert.equal(result.stage,mode==='unconfirmed'?'discovery':'calculation');
+      assert.equal(records[0].plan,undefined);assert.doesNotMatch(summaries[0],/Normal empty plan|Complete plan:/);
+    }
+    const environment={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:f.repository,GITHUB_SHA:f.context.revision,GITHUB_EVENT_NAME:f.context.event,
+      GITHUB_SERVER_URL:'https://github.com',GITHUB_RUN_ID:'123',RESEND_API_KEY:'synthetic-key',RESEND_FROM:'sender@example.test',RESEND_TO:'receiver@example.test'};
+    const delivery=await notifyPlan(records[0],environment,async(u,o)=>{sent.push({u,o});return {ok:true,json:async()=>({id:'synthetic'})}});
+    assert.equal(delivery,mode==='nonempty'?'sent':'skipped');assert.equal(sent.length,mode==='nonempty'?1:0);
+  }
 });

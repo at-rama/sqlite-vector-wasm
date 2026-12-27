@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { npmPackageName } from '../../release/policy.mjs';
-import { fossilTags, vectorAPI } from '../discovery.mjs';
+import { fossilTags, sqliteChronology, vectorAPI } from '../discovery.mjs';
 
 export async function planningFixture({empty=false}={}) {
   const repository='at-rama/sqlite-vector-wasm',api=`https://api.github.com/repos/${repository}/`;
@@ -37,4 +37,16 @@ export async function planningFixture({empty=false}={}) {
   // structuredClone turns Buffer into Uint8Array; retain the reader's binary contract.
   const reader=async(url,options)=>{const response=await get(url,options);if(options?.binary)response.data=Buffer.from(response.data);return response;};
   return {repository,get:reader,calls,replies,context:{repository,event:'workflow_dispatch',revision:commit,node:process.version}};
+}
+
+// Inject synthetic Fossil observations for real chronology rows; no live Watch calls.
+export async function chronologyFixture(replies, versions=[['3.53.6','2026-11-13'],['3.53.7','2026-12-04']]) {
+  const snapshot = replies.get(fossilTags).data.toString('utf8');
+  const template = snapshot.match(/<tr><td[^>]*><span class="tagDsp">version-3\.54\.0<\/span><\/td>.*?<\/tr>/)[0];
+  const rows = versions.map(([version,date])=>template.replace('3.54.0',version).replace('2026-10-09',date));
+  replies.get(fossilTags).data=Buffer.from(snapshot.replace(template,rows.join('\n')+'\n'+template));
+  const html=await readFile(new URL('./fixtures/sqlite-chronology.html.txt',import.meta.url));
+  replies.set(sqliteChronology,{status:200,data:html});
+  for(const [version] of versions)replies.set(`https://sqlite.org/releaselog/${version.replaceAll('.','_')}.html`,{status:404,data:Buffer.from('Not found')});
+  return html.toString('utf8');
 }
